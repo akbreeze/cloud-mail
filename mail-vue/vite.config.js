@@ -17,10 +17,17 @@ export default defineConfig(({mode}) => {
         base: env.VITE_STATIC_URL || '/',
         plugins: [vue(),
             VitePWA({
+                strategies: 'injectManifest',
+                srcDir: 'src',
+                filename: 'sw.js',
                 injectRegister: 'script-defer',
                 manifest: {
-                    name: env.VITE_PWA_NAME,
-                    short_name: env.VITE_PWA_NAME,
+                    name: env.VITE_PWA_NAME || 'Cloud Mail',
+                    short_name: env.VITE_PWA_NAME || 'Cloud Mail',
+                    description: 'Cloud Mail',
+                    display: 'standalone',
+                    start_url: '/inbox',
+                    scope: '/',
                     background_color: '#FFFFFF',
                     theme_color: '#FFFFFF',
                     icons: [
@@ -28,15 +35,21 @@ export default defineConfig(({mode}) => {
                             src: 'mail-pwa.png',
                             sizes: '192x192',
                             type: 'image/png',
+                            purpose: 'any',
+                        },
+                        {
+                            src: 'mail-pwa.png',
+                            sizes: '192x192',
+                            type: 'image/png',
+                            purpose: 'maskable',
                         }
                     ],
                 },
-                workbox: {
-                    disableDevLogs: true,
+                injectManifest: {
                     globPatterns: [],
-                    runtimeCaching: [],
-                    navigateFallback: null,
-                    cleanupOutdatedCaches: true,
+                },
+                devOptions: {
+                    enabled: false,
                 }
             }),
             AutoImport({

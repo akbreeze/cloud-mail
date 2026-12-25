@@ -251,6 +251,15 @@
                 </div>
               </div>
               <div class="setting-item">
+                <div><span>{{ $t('bark') }}</span></div>
+                <div class="forward">
+                  <span>{{ setting.barkStatus === 0 ? $t('enabled') : $t('disabled') }}</span>
+                  <el-button class="opt-button" size="small" type="primary" @click="openBarkSetting">
+                    <Icon icon="fluent:settings-48-regular" width="18" height="18"/>
+                  </el-button>
+                </div>
+              </div>
+              <div class="setting-item">
                 <div><span>{{ $t('forwardingRules') }}</span></div>
                 <div class="forward">
                   <span>{{ setting.ruleType === 0 ? $t('forwardAll') : $t('rules') }}</span>
@@ -698,6 +707,32 @@ Authorization: &lt;secret&gt;</pre>
         </template>
       </el-dialog>
       <el-dialog
+          v-model="barkShow"
+          class="forward-dialog"
+      >
+        <template #header>
+          <div class="forward-head">
+            <span class="forward-set-title">{{ $t('bark') }}</span>
+            <el-tooltip effect="dark" :content="$t('barkDesc')">
+              <Icon class="warning" icon="fe:warning" width="18" height="18"/>
+            </el-tooltip>
+          </div>
+        </template>
+        <div class="forward-set-body">
+          <el-input :placeholder="setting.barkKey || $t('barkKey')" v-model="barkKey" @keyup.enter="barkSave"></el-input>
+          <el-input :placeholder="$t('barkServer')" v-model="barkServer" @keyup.enter="barkSave"></el-input>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <el-switch v-model="barkStatus" :active-value="0" :inactive-value="1" :active-text="$t('enable')"
+                       :inactive-text="$t('disable')"/>
+            <el-button :loading="settingLoading" type="primary" @click="barkSave">
+              {{ $t('save') }}
+            </el-button>
+          </div>
+        </template>
+      </el-dialog>
+      <el-dialog
           v-model="forwardRulesShow"
           class="forward-dialog"
       >
@@ -967,6 +1002,7 @@ const tgSettingShow = ref(false)
 const noticePopupShow = ref(false)
 const thirdEmailShow = ref(false)
 const webhookShow = ref(false)
+const barkShow = ref(false)
 const forwardRulesShow = ref(false)
 const emailPrefixShow = ref(false)
 const showResendList = ref(false)
@@ -1058,6 +1094,9 @@ const webhookUrl = ref('')
 const webhookStatus = ref(1)
 const webhookRetry = ref(0)
 const webhookSecret = ref('')
+const barkKey = ref('')
+const barkServer = ref('')
+const barkStatus = ref(1)
 const webhookFormatShow = ref(false)
 const webhookPayloadExample = `{
   "emailId": 1,
@@ -1275,6 +1314,22 @@ function openWebhookSetting() {
   webhookRetry.value = setting.value.webhookRetry ?? 0
   webhookSecret.value = setting.value.webhookSecret || ''
   webhookShow.value = true
+}
+
+function openBarkSetting() {
+  barkStatus.value = setting.value.barkStatus ?? 1
+  barkKey.value = ''
+  barkServer.value = setting.value.barkServer || ''
+  barkShow.value = true
+}
+
+function barkSave() {
+  const form = {
+    barkStatus: barkStatus.value,
+    barkServer: barkServer.value.trim()
+  }
+  if (barkKey.value.trim()) form.barkKey = barkKey.value.trim()
+  editSetting(form)
 }
 
 function openEmailPrefix() {
@@ -1728,6 +1783,7 @@ function editSetting(settingForm, refreshStatus = true) {
     tgSettingShow.value = false
     thirdEmailShow.value = false
     webhookShow.value = false
+    barkShow.value = false
     forwardRulesShow.value = false
     addVerifyCountShow.value = false
     regVerifyCountShow.value = false

@@ -1,5 +1,6 @@
 <template>
-  <div class="email-list-box">
+  <div class="email-list-box three-pane">
+    <div class="list-pane">
     <emailScroll ref="sysEmailScroll"
                  :get-emailList="getEmailList"
                  :email-delete="allEmailDelete"
@@ -23,6 +24,8 @@
         <Icon class="icon" icon="fluent:broom-sparkle-16-regular" width="22" height="22" @click="openBathDelete"/>
       </template>
     </emailScroll>
+    </div>
+    <ReadingPane v-if="wide" :email-id="paneEmailId"/>
     <el-dialog v-model="showBathDelete" :title="$t('clearEmail')" width="335"
                @closed="closedClear">
       <div class="clear-email">
@@ -65,6 +68,8 @@ import {
 } from "@/request/all-email.js";
 import {Icon} from "@iconify/vue";
 import router from "@/router/index.js";
+import ReadingPane from "@/components/reading-pane/index.vue";
+import {useThreePane} from "@/utils/three-pane.js";
 import {useI18n} from 'vue-i18n';
 import {toUtc} from "@/utils/day.js";
 import {sleep} from "@/utils/time-utils.js";
@@ -77,6 +82,7 @@ defineOptions({
 
 const {t} = useI18n();
 const emailStore = useEmailStore();
+const {wide, paneEmailId, openInPane} = useThreePane();
 const allEmailStore = useAllEmailStore();
 const settingStore = useSettingStore();
 const clearTime = ref('')
@@ -205,7 +211,7 @@ function jumpContent(email) {
   emailStore.contentData.delType = 'physics'
   emailStore.contentData.showStar = false
   emailStore.contentData.showReply = false
-  router.push({name: 'content', params: {mailbox: 'all-mail'}})
+  if (!openInPane(email)) router.push({name: 'content', params: {mailbox: 'all-mail'}})
 }
 
 
@@ -346,5 +352,22 @@ async function pullLatest() {
 
 .icon {
   cursor: pointer;
+}
+</style>
+
+<style scoped lang="scss">
+.three-pane {
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) 1fr;
+  height: 100%;
+  min-height: 0;
+}
+.list-pane {
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+@media (max-width: 1279px) {
+  .three-pane { grid-template-columns: 1fr; }
 }
 </style>

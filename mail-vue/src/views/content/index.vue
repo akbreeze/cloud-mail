@@ -1,7 +1,7 @@
 <template>
   <div class="box">
     <div class="header-actions">
-      <Icon class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20" @click="handleBack"/>
+      <Icon v-if="!embedded" class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20" @click="handleBack"/>
       <Icon v-perm="'email:delete'" class="icon" icon="uiw:delete" width="16" height="16" @click="handleDelete"/>
       <span class="star" v-if="emailStore.contentData.showStar">
         <Icon class="icon" @click="changeStar" v-if="email.isStar" icon="fluent-color:star-16" width="20" height="20"/>
@@ -101,6 +101,9 @@ import {useUiStore} from "@/store/ui.js";
 import {useI18n} from "vue-i18n";
 import {EmailUnreadEnum} from "@/enums/email-enum.js";
 const { t } = useI18n()
+const props = defineProps({
+  embedded: {type: Boolean, default: false},
+})
 
 const uiStore = useUiStore();
 const settingStore = useSettingStore();
@@ -135,7 +138,7 @@ const sentViaEmail = computed(() => {
 })
 
 watch(() => accountStore.currentAccountId, () => {
-  handleBack()
+  if (!props.embedded) handleBack()
 })
 
 let readRequesting = false
@@ -290,6 +293,7 @@ function changeStar() {
 }
 
 const handleBack = () => {
+  if (props.embedded) return
   router.back()
 }
 
@@ -307,6 +311,7 @@ const handleDelete = () => {
           plain: true,
         })
         emailStore.deleteIds = [email.value.emailId]
+        if (props.embedded) emailStore.contentData.email = null
       })
     } else  {
 
@@ -317,10 +322,11 @@ const handleDelete = () => {
           plain: true,
         })
         emailStore.deleteIds = [email.value.emailId]
+        if (props.embedded) emailStore.contentData.email = null
       })
     }
 
-    router.back()
+    handleBack()
   })
 }
 </script>

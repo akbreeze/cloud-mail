@@ -88,6 +88,14 @@
                 </div>
               </div>
             </div>
+            <div class="lang-switch">
+              <span style="margin-right: 10px">{{ $t('language') }}</span>
+              <el-select :model-value="settingStore.lang" size="small" style="width: 120px" @change="changeLang">
+                <el-option label="中文" value="zh"/>
+                <el-option label="English" value="en"/>
+                <el-option label="日本語" value="ja"/>
+              </el-select>
+            </div>
             <div class="logout">
               <el-button type="primary" :loading="logoutLoading" @click="clickLogout">{{ $t('logOut') }}</el-button>
             </div>
@@ -239,7 +247,7 @@ async function copyEmail(email) {
 }
 
 function changeLang(lang) {
-  setExtend(lang === 'en' ? 'en' : 'zh-cn')
+  setExtend(lang === 'en' ? 'en' : lang === 'ja' ? 'ja' : 'zh-cn')
   settingStore.lang = lang
 }
 

@@ -393,5 +393,17 @@ const zh = {
     clientId: '客户端 ID',
     clientSecret: '客户端密钥',
     notOwner: '基础邮箱不属于您',
+    bark: 'Bark 推送',
+    barkDesc: '收到邮件后推送到 iOS 的 Bark App',
+    barkKey: 'Bark device key',
+    barkServer: 'Bark 服务器（可选，默认 https://api.day.app）',
+    pushNotification: '推送通知',
+    pushDesc: '在此设备上接收新邮件系统通知。iOS 需先将本站添加到主屏幕（iOS 16.4+），再在此开启。',
+    enablePush: '开启通知',
+    disablePush: '关闭通知',
+    pushEnabled: '此设备已开启通知',
+    pushUnsupported: '当前浏览器不支持推送通知',
+    pushDenied: '通知权限被拒绝',
+    selectEmailHint: '选择一封邮件阅读',
 }
 export default zh

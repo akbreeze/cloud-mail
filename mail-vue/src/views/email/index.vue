@@ -1,4 +1,6 @@
 <template>
+  <div class="three-pane">
+  <div class="list-pane">
   <emailScroll ref="scroll"
                :cancel-success="cancelStar"
                :star-success="addStar"
@@ -14,6 +16,9 @@
                @refresh-success="onRefreshSuccess"
   >
   </emailScroll>
+  </div>
+  <ReadingPane v-if="wide" :email-id="paneEmailId"/>
+  </div>
 </template>
 
 <script setup>
@@ -26,6 +31,8 @@ import {starAdd, starCancel} from "@/request/star.js";
 import {defineOptions, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {sleep} from "@/utils/time-utils.js";
 import router from "@/router/index.js";
+import ReadingPane from "@/components/reading-pane/index.vue";
+import {useThreePane} from "@/utils/three-pane.js";
 import {
   inboxWs,
   isAutoRefreshEnabled,
@@ -36,6 +43,7 @@ defineOptions({
 })
 
 const emailStore = useEmailStore();
+const {wide, paneEmailId, openInPane} = useThreePane();
 const accountStore = useAccountStore();
 const settingStore = useSettingStore();
 const scroll = ref({})
@@ -86,7 +94,7 @@ function jumpContent(email) {
   emailStore.contentData.showUnread = true
   emailStore.contentData.showStar = true
   emailStore.contentData.showReply = true
-  router.push({name: 'content', params: {mailbox: 'inbox'}})
+  if (!openInPane(email)) router.push({name: 'content', params: {mailbox: 'inbox'}})
 }
 
 // 推送到达：非「全部收取」时忽略其它账号的信。
@@ -187,5 +195,22 @@ function getEmailList(emailId, size) {
 <style>
 .icon {
   cursor: pointer;
+}
+</style>
+
+<style scoped lang="scss">
+.three-pane {
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) 1fr;
+  height: 100%;
+  min-height: 0;
+}
+.list-pane {
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+@media (max-width: 1279px) {
+  .three-pane { grid-template-columns: 1fr; }
 }
 </style>

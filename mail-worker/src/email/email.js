@@ -12,6 +12,8 @@ import userService from '../service/user-service';
 import telegramService from '../service/telegram-service';
 import aiService from '../service/ai-service';
 import webhookService from '../service/webhook-service';
+import barkService from '../service/bark-service';
+import pushService from '../service/push-service';
 import { notifyMailWs } from '../websocket/notify';
 
 export async function email(message, env, ctx) {
@@ -28,6 +30,7 @@ export async function email(message, env, ctx) {
 			webhookUrl,
 			webhookRetry,
 			webhookSecret,
+			barkStatus,
 			ruleEmail,
 			ruleType,
 			r2Domain,
@@ -199,6 +202,14 @@ export async function email(message, env, ctx) {
 		if (webhookStatus === settingConst.webhookStatus.OPEN && webhookUrl) {
 			await webhookService.sendEmail({ env }, emailRow, webhookUrl, webhookRetry, webhookSecret);
 		}
+
+		//Bark 推送（iOS）
+		if (barkStatus === settingConst.barkStatus.OPEN) {
+			await barkService.sendEmail({ env }, emailRow);
+		}
+
+		//PWA Web Push 推送给收件用户的已订阅设备
+		await pushService.sendEmail({ env }, emailRow);
 
 	} catch (e) {
 		console.error('邮件接收异常: ', e);

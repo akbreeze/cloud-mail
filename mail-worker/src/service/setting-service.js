@@ -94,6 +94,7 @@ const settingService = {
 		settingRow.s3AccessKey = settingRow.s3AccessKey ? `${settingRow.s3AccessKey.slice(0, 12)}******` : null;
 		settingRow.s3SecretKey = settingRow.s3SecretKey ? `${settingRow.s3SecretKey.slice(0, 12)}******` : null;
 		settingRow.tgBotToken = settingRow.tgBotToken ? `${settingRow.tgBotToken.slice(0, 20)}******` : null;
+		settingRow.barkKey = settingRow.barkKey ? `${settingRow.barkKey.slice(0, 6)}******` : null;
 		settingRow.hasR2 = !!c.env.r2
 		settingRow.hasCfEmail = !!c.env.email
 
@@ -140,6 +141,18 @@ const settingService = {
 		if (params.webhookUrl !== undefined) {
 			params.webhookUrl = domainUtils.toOssDomain(params.webhookUrl) || '';
 		}
+
+		// Bark key 脱敏回显或留空时不覆盖已保存的值；显式传空字符串且 barkClear=1 才清空
+		if (params.barkKey !== undefined) {
+			if (!params.barkKey || String(params.barkKey).includes('******')) {
+				if (params.barkClear) {
+					params.barkKey = '';
+				} else {
+					delete params.barkKey;
+				}
+			}
+		}
+		delete params.barkClear;
 
 		params.resendTokens = JSON.stringify(resendTokens);
 

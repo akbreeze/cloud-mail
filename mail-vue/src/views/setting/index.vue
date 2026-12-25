@@ -44,7 +44,21 @@
         >
           <el-option label="中文" value="zh" @pointerdown.prevent.stop="changeLang('zh')"/>
           <el-option label="English" value="en" @pointerdown.prevent.stop="changeLang('en')"/>
+          <el-option label="日本語" value="ja" @pointerdown.prevent.stop="changeLang('ja')"/>
         </el-select>
+      </div>
+    </div>
+    <div class="preference-item">
+      <div class="title">{{$t('pushNotification')}}</div>
+      <div class="language-row setting-row">
+        <div style="max-width: 520px">{{$t('pushDesc')}}</div>
+        <div>
+          <el-button v-if="!pushOn" type="primary" :loading="pushLoading" @click="onEnablePush">{{$t('enablePush')}}</el-button>
+          <span v-else>
+            <el-tag type="success" style="margin-right: 10px">{{$t('pushEnabled')}}</el-tag>
+            <el-button :loading="pushLoading" @click="onDisablePush">{{$t('disablePush')}}</el-button>
+          </span>
+        </div>
       </div>
     </div>
     <div class="preference-item">
@@ -81,7 +95,7 @@
   </div>
 </template>
 <script setup>
-import {reactive, ref, defineOptions} from 'vue'
+import {reactive, ref, defineOptions, onMounted} from 'vue'
 import {resetPassword, userDelete} from "@/request/my.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
@@ -91,6 +105,8 @@ import {useI18n} from "vue-i18n";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
+import {setExtend} from "@/utils/day.js";
+import {pushSupported, currentSubscription, enablePush, disablePush} from "@/utils/push.js";
 
 const { t } = useI18n()
 const accountStore = useAccountStore()
@@ -101,6 +117,47 @@ const setPwdLoading = ref(false)
 const setNameShow = ref(false)
 const accountName = ref(null)
 const langSelect = ref(settingStore.lang)
+const pushOn = ref(false)
+const pushLoading = ref(false)
+
+onMounted(async () => {
+  try {
+    pushOn.value = !!(await currentSubscription())
+  } catch (e) { /* ignore */ }
+})
+
+async function onEnablePush() {
+  if (!pushSupported()) {
+    ElMessage({message: t('pushUnsupported'), type: 'warning', plain: true})
+    return
+  }
+  pushLoading.value = true
+  try {
+    const res = await enablePush()
+    if (res === 'enabled') {
+      pushOn.value = true
+      ElMessage({message: t('pushEnabled'), type: 'success', plain: true})
+    } else if (res === 'denied') {
+      ElMessage({message: t('pushDenied'), type: 'warning', plain: true})
+    } else {
+      ElMessage({message: t('pushUnsupported'), type: 'warning', plain: true})
+    }
+  } catch (e) {
+    console.error(e)
+  } finally {
+    pushLoading.value = false
+  }
+}
+
+async function onDisablePush() {
+  pushLoading.value = true
+  try {
+    await disablePush()
+    pushOn.value = false
+  } finally {
+    pushLoading.value = false
+  }
+}
 
 defineOptions({
   name: 'setting'
@@ -146,14 +203,10 @@ function setName() {
 }
 
 function changeLang(lang) {
-  let setting = {}
-  try {
-    setting = JSON.parse(localStorage.getItem('setting') || '{}')
-  } catch (e) {
-    setting = {}
-  }
-  localStorage.setItem('setting', JSON.stringify({...setting, lang}))
-  window.location.reload()
+  // 显式选择存 localStorage（pinia persist）并覆盖浏览器识别，即时生效不刷新
+  langSelect.value = lang
+  setExtend(lang === 'en' ? 'en' : lang === 'ja' ? 'ja' : 'zh-cn')
+  settingStore.lang = lang
 }
 
 const pwdShow = ref(false)

@@ -15,9 +15,10 @@ export async function init() {
     const accountStore = useAccountStore();
 
     const token = localStorage.getItem('token');
-    if (!settingStore.lang) {
+    if (!['zh', 'en', 'ja'].includes(settingStore.lang)) {
+        // 首次访问按浏览器语言识别；之后以用户显式选择（localStorage 持久化）为准
         let lang = navigator.language.split('-')[0]
-        lang = lang === 'zh' ? lang : 'en'
+        lang = ['zh', 'ja'].includes(lang) ? lang : 'en'
         settingStore.lang = lang
     }
 

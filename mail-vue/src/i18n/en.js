@@ -393,6 +393,18 @@ const en = {
     clientId: 'Client ID',
     clientSecret: 'Client Secret',
     notOwner: 'Base email does not belong to you',
+    bark: 'Bark Push',
+    barkDesc: 'Push received emails to the Bark app on iOS',
+    barkKey: 'Bark device key',
+    barkServer: 'Bark server (optional, default https://api.day.app)',
+    pushNotification: 'Push Notifications',
+    pushDesc: 'Receive system notifications for new emails on this device. On iOS, add this site to the Home Screen first (iOS 16.4+), then enable here.',
+    enablePush: 'Enable notifications',
+    disablePush: 'Disable notifications',
+    pushEnabled: 'Notifications enabled on this device',
+    pushUnsupported: 'Push notifications are not supported in this browser',
+    pushDenied: 'Notification permission was denied',
+    selectEmailHint: 'Select an email to read',
 }
 
 export default en
