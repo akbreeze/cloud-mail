@@ -70,6 +70,7 @@
               <div>
                 <span style="margin-right: 10px">{{ $t('sendCount') }}</span>
                 <span style="margin-right: 10px">{{ $t('accountCount') }}</span>
+                <span style="margin-right: 10px">{{ $t('language') }}</span>
               </div>
               <div>
                 <div>
@@ -86,19 +87,16 @@
                   <el-tag v-else-if="!accountCount && hasPerm('account:add')">{{ $t('unlimited') }}</el-tag>
                   <el-tag v-else-if="!hasPerm('account:add')">{{ $t('unauthorized') }}</el-tag>
                 </div>
-              </div>
-            </div>
-            <div class="lang-switch">
-              <span>{{ $t('language') }}</span>
-              <div class="lang-tags">
-                <el-tag
-                  v-for="item in langOptions"
-                  :key="item.value"
-                  :type="settingStore.lang === item.value ? 'primary' : 'info'"
-                  :effect="settingStore.lang === item.value ? 'light' : 'plain'"
-                  class="lang-tag"
-                  @click.stop="changeLang(item.value)"
-                >{{ item.label }}</el-tag>
+                <div class="lang-tags">
+                  <el-tag
+                    v-for="item in langOptions"
+                    :key="item.value"
+                    :type="settingStore.lang === item.value ? 'primary' : 'info'"
+                    :effect="settingStore.lang === item.value ? 'light' : 'plain'"
+                    class="lang-tag"
+                    @click.stop="changeLang(item.value)"
+                  >{{ item.label }}</el-tag>
+                </div>
               </div>
             </div>
             <div class="logout">
@@ -360,7 +358,8 @@ onBeforeUnmount(() => {
   }
 
   .action-info {
-    width: 100%;
+    width: fit-content;
+    max-width: 100%;
     display: grid;
     grid-template-columns: auto auto;
     margin-top: 10px;
@@ -383,23 +382,15 @@ onBeforeUnmount(() => {
     }
   }
 
-  .lang-switch {
-    width: 100%;
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    margin-top: 10px;
+  .lang-tags {
+    display: flex;
+    gap: 4px;
+  }
 
-    .lang-tags {
-      display: flex;
-      gap: 5px;
-      justify-content: center;
-    }
-
-    .lang-tag {
-      cursor: pointer;
-      user-select: none;
-    }
+  .lang-tag {
+    padding: 0 6px;
+    cursor: pointer;
+    user-select: none;
   }
 
   .detail-email {
