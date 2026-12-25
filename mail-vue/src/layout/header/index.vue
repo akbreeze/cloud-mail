@@ -89,12 +89,17 @@
               </div>
             </div>
             <div class="lang-switch">
-              <span style="margin-right: 10px">{{ $t('language') }}</span>
-              <el-select :model-value="settingStore.lang" size="small" style="width: 120px" @change="changeLang">
-                <el-option label="中文" value="zh"/>
-                <el-option label="English" value="en"/>
-                <el-option label="日本語" value="ja"/>
-              </el-select>
+              <span>{{ $t('language') }}</span>
+              <div class="lang-tags">
+                <el-tag
+                  v-for="item in langOptions"
+                  :key="item.value"
+                  :type="settingStore.lang === item.value ? 'primary' : 'info'"
+                  :effect="settingStore.lang === item.value ? 'light' : 'plain'"
+                  class="lang-tag"
+                  @click.stop="changeLang(item.value)"
+                >{{ item.label }}</el-tag>
+              </div>
             </div>
             <div class="logout">
               <el-button type="primary" :loading="logoutLoading" @click="clickLogout">{{ $t('logOut') }}</el-button>
@@ -131,6 +136,11 @@ const userStore = useUserStore();
 const uiStore = useUiStore();
 const emailStore = useEmailStore()
 const sendStore = useSendStore()
+const langOptions = [
+  {label: '中文', value: 'zh'},
+  {label: 'English', value: 'en'},
+  {label: '日本語', value: 'ja'},
+]
 const logoutLoading = ref(false)
 const userDropdownRef = ref(null)
 const userCardVisible = ref(false)
@@ -370,6 +380,25 @@ onBeforeUnmount(() => {
         display: flex;
         align-items: center;
       }
+    }
+  }
+
+  .lang-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    margin-top: 10px;
+
+    .lang-tags {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+    }
+
+    .lang-tag {
+      cursor: pointer;
+      user-select: none;
     }
   }
 
