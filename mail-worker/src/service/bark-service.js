@@ -1,5 +1,6 @@
 import settingService from './setting-service';
 import domainUtils from '../utils/domain-uitls';
+import emailUtils from '../utils/email-utils';
 
 // Bark 推送通道：收信后按 Bark POST /push 格式推送到 iOS。
 // device key 由管理员在系统设置中填写，默认服务器 https://api.day.app，可填自建服务器。
@@ -46,7 +47,7 @@ const barkService = {
 	},
 
 	// 实际发送，返回 { ok, status, message }，不抛出异常、不回传 key。
-	async push({ barkKey, barkServer, title, body, url }) {
+	async push({ barkKey, barkServer, title, subtitle, body, group, copy, url }) {
 		const key = this.normalizeKey(barkKey);
 		if (!key) {
 			return { ok: false, status: 0, message: 'Bark device key 未配置' };
@@ -59,8 +60,10 @@ const barkService = {
 				body: JSON.stringify({
 					device_key: key,
 					title,
+					subtitle: subtitle || undefined,
 					body,
-					group: 'Cloud Mail',
+					group: group || 'Cloud Mail',
+					copy: copy || undefined,
 					url: url || undefined,
 				}),
 			});
@@ -81,26 +84,58 @@ const barkService = {
 		}
 	},
 
+	// 通知格式对齐 Telegram 转发：title=主题，subtitle=发件人，
+	// body 首行收件邮箱 + 正文摘要，group 按收件邮箱分组，验证码走 copy 长按复制。
+	formatEmail(emailRow, setting = {}) {
+		const fromMode = setting.barkMsgFrom || 'show';
+		const toMode = setting.barkMsgTo || 'show';
+		const textMode = setting.barkMsgText || 'show';
+
+		let subtitle;
+		if (fromMode === 'show') {
+			subtitle = emailRow.name
+				? `${emailRow.name} <${emailRow.sendEmail || ''}>`
+				: (emailRow.sendEmail || '');
+		} else if (fromMode === 'only-name') {
+			subtitle = emailRow.name || emailRow.sendEmail || '';
+		}
+
+		const lines = [];
+		if (toMode === 'show' && emailRow.toEmail) {
+			lines.push(`收件邮箱：${emailRow.toEmail}`);
+		}
+		if (emailRow.code) {
+			lines.push(`验证码：${emailRow.code}（长按通知可复制）`);
+		}
+		if (textMode === 'show') {
+			const text = emailUtils.formatText(emailRow.text)
+				|| emailUtils.htmlToText(emailRow.content);
+			const summary = text.replace(/\s+/g, ' ').trim().slice(0, 200);
+			if (summary) lines.push(summary);
+		}
+
+		const site = this.siteUrl(setting);
+		return {
+			title: emailRow.subject || '(无主题)',
+			subtitle: subtitle || undefined,
+			body: lines.join('\n') || '(无正文)',
+			group: emailRow.toEmail || 'Cloud Mail',
+			copy: emailRow.code || undefined,
+			url: site
+				? `${site}/inbox${emailRow.emailId ? `?emailId=${emailRow.emailId}` : ''}`
+				: undefined,
+		};
+	},
+
 	async sendEmail(c, emailRow) {
 		const setting = await settingService.query(c);
 		const { barkKey, barkServer } = setting;
 		if (!barkKey) return;
 
-		const from = emailRow.name
-			? `${emailRow.name} <${emailRow.sendEmail}>`
-			: emailRow.sendEmail;
-		const summary = (emailRow.text || '')
-			.replace(/\s+/g, ' ')
-			.trim()
-			.slice(0, 200);
-		const code = emailRow.code ? `验证码：${emailRow.code}\n` : '';
-
 		const result = await this.push({
 			barkKey,
 			barkServer,
-			title: emailRow.subject || '(无主题)',
-			body: `${code}${from}${summary ? `\n${summary}` : ''}`,
-			url: this.siteUrl(setting) || undefined,
+			...this.formatEmail(emailRow, setting),
 		});
 		if (!result.ok) {
 			console.error(`Bark 推送失败: status ${result.status} ${result.message}`);
@@ -108,6 +143,7 @@ const barkService = {
 	},
 
 	// 系统设置「发送测试推送」：优先用表单里新填的 key/server，未填则用已保存配置。
+	// 按新格式发一条示例，方便看清发件人/收件邮箱的呈现效果。
 	async sendTest(c, params = {}) {
 		const setting = await settingService.query(c);
 		const barkKey = params.barkKey && !String(params.barkKey).includes('******')
@@ -116,12 +152,19 @@ const barkService = {
 		const barkServer = params.barkServer !== undefined && String(params.barkServer).trim()
 			? params.barkServer
 			: setting.barkServer;
+		const domain = (setting.domainList || [])[0]?.replace(/^@/, '') || 'example.com';
+		const example = {
+			subject: '[测试] Cloud Mail 测试推送',
+			name: '示例发件人',
+			sendEmail: 'sender@example.com',
+			toEmail: `admin@${domain}`,
+			text: '这是一条测试推送：标题是邮件主题，副标题是发件人，这里是正文摘要。收到说明 Bark 配置正常。',
+			code: '123456',
+		};
 		const result = await this.push({
 			barkKey,
 			barkServer,
-			title: 'Cloud Mail 测试推送',
-			body: '这是一条测试推送，收到说明 Bark 配置正常。',
-			url: this.siteUrl(setting) || undefined,
+			...this.formatEmail(example, setting),
 		});
 		if (!result.ok) {
 			console.error(`Bark 测试推送失败: status ${result.status} ${result.message}`);

@@ -72,6 +72,9 @@ export const setting = sqliteTable('setting', {
 	webhookSecret: text('webhook_secret').default('').notNull(),
 	barkKey: text('bark_key').default('').notNull(),
 	barkServer: text('bark_server').default('').notNull(),
-	barkStatus: integer('bark_status').default(1).notNull()
+	barkStatus: integer('bark_status').default(1).notNull(),
+	barkMsgFrom: text('bark_msg_from').default('show').notNull(),
+	barkMsgTo: text('bark_msg_to').default('show').notNull(),
+	barkMsgText: text('bark_msg_text').default('show').notNull()
 });
 export default setting

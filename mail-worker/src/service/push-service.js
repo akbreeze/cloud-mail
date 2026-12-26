@@ -153,14 +153,15 @@ const pushService = {
 			const site = barkService.siteUrl(setting);
 			const domain = (setting.domainList || [])[0]?.replace(/^@/, '');
 			const subject = domain ? `mailto:admin@${domain}` : (site || 'mailto:admin@example.com');
-			const from = emailRow.name
-				? `${emailRow.name} <${emailRow.sendEmail}>`
-				: emailRow.sendEmail;
-			const summary = (emailRow.text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+			// 与 Bark 相同结构：标题=主题，正文依次发件人、收件邮箱、验证码、摘要
+			const fmt = barkService.formatEmail(emailRow, setting);
+			const lines = [];
+			if (fmt.subtitle) lines.push(`发件人：${fmt.subtitle}`);
+			lines.push(fmt.body);
 			const payload = {
-				title: emailRow.subject || '(无主题)',
-				body: `${emailRow.code ? `验证码：${emailRow.code}\n` : ''}${from}${summary ? `\n${summary}` : ''}`,
-				url: site ? `${site}/inbox` : '/inbox',
+				title: fmt.title,
+				body: lines.join('\n'),
+				url: fmt.url || (site ? `${site}/inbox` : '/inbox'),
 				tag: `email-${emailRow.emailId}`,
 			};
 

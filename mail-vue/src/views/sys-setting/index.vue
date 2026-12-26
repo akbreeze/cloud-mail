@@ -721,6 +721,24 @@ Authorization: &lt;secret&gt;</pre>
         <div class="forward-set-body">
           <el-input :placeholder="setting.barkKey || $t('barkKey')" v-model="barkKey" @keyup.enter="barkSave"></el-input>
           <el-input :placeholder="$t('barkServer')" v-model="barkServer" @keyup.enter="barkSave"></el-input>
+          <div class="tg-msg-label">
+            <span>{{t('from')}}</span>
+            <el-select v-model="barkMsgFrom">
+              <el-option v-for="item in tgMsgFromOption" :key="item.value" :label="item.label" :value="item.value"/>
+            </el-select>
+          </div>
+          <div class="tg-msg-label">
+            <span>{{t('recipient')}}</span>
+            <el-select v-model="barkMsgTo">
+              <el-option v-for="item in tgMsgToOption" :key="item.value" :label="item.label" :value="item.value"/>
+            </el-select>
+          </div>
+          <div class="tg-msg-label">
+            <span>{{t('emailText')}}</span>
+            <el-select v-model="barkMsgText">
+              <el-option v-for="item in tgMsgTextOption" :key="item.value" :label="item.label" :value="item.value"/>
+            </el-select>
+          </div>
         </div>
         <template #footer>
           <div class="dialog-footer">
@@ -1101,6 +1119,9 @@ const barkKey = ref('')
 const barkServer = ref('')
 const barkStatus = ref(1)
 const barkTestLoading = ref(false)
+const barkMsgFrom = ref('show')
+const barkMsgTo = ref('show')
+const barkMsgText = ref('show')
 const webhookFormatShow = ref(false)
 const webhookPayloadExample = `{
   "emailId": 1,
@@ -1324,13 +1345,19 @@ function openBarkSetting() {
   barkStatus.value = setting.value.barkStatus ?? 1
   barkKey.value = ''
   barkServer.value = setting.value.barkServer || ''
+  barkMsgFrom.value = setting.value.barkMsgFrom || 'show'
+  barkMsgTo.value = setting.value.barkMsgTo || 'show'
+  barkMsgText.value = setting.value.barkMsgText || 'show'
   barkShow.value = true
 }
 
 function barkSave() {
   const form = {
     barkStatus: barkStatus.value,
-    barkServer: barkServer.value.trim()
+    barkServer: barkServer.value.trim(),
+    barkMsgFrom: barkMsgFrom.value,
+    barkMsgTo: barkMsgTo.value,
+    barkMsgText: barkMsgText.value
   }
   if (barkKey.value.trim()) form.barkKey = barkKey.value.trim()
   editSetting(form)

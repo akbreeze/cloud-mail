@@ -168,6 +168,17 @@ const settingService = {
 			try { params.barkServer = server ? new URL(server).origin : ''; } catch { params.barkServer = server.replace(/\/+$/, ''); }
 		}
 
+		// Bark 显示配置只接受与 Telegram 相同的值域
+		if (params.barkMsgFrom !== undefined && !['show', 'only-name', 'hide'].includes(params.barkMsgFrom)) {
+			params.barkMsgFrom = 'show';
+		}
+		if (params.barkMsgTo !== undefined && !['show', 'hide'].includes(params.barkMsgTo)) {
+			params.barkMsgTo = 'show';
+		}
+		if (params.barkMsgText !== undefined && !['show', 'hide'].includes(params.barkMsgText)) {
+			params.barkMsgText = 'show';
+		}
+
 		params.resendTokens = JSON.stringify(resendTokens);
 
 		if (params.autoRefresh !== undefined) {

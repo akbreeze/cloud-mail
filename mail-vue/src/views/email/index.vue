@@ -26,7 +26,7 @@ import {useAccountStore} from "@/store/account.js";
 import {useEmailStore} from "@/store/email.js";
 import {useSettingStore} from "@/store/setting.js";
 import emailScroll from "@/components/email-scroll/index.vue"
-import {emailList, emailDelete, emailLatest, emailRead} from "@/request/email.js";
+import {emailList, emailDelete, emailLatest, emailRead, emailDetail} from "@/request/email.js";
 import {starAdd, starCancel} from "@/request/star.js";
 import {defineOptions, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {sleep} from "@/utils/time-utils.js";
@@ -52,6 +52,7 @@ let pullTimer = null
 
 onMounted(() => {
   emailStore.emailScroll = scroll;
+  openDeepLink();
   // 收件箱实时：推送或重连后再拉 emailLatest，不按间隔轮询
   inboxWs.start({
     isEnabled: () => isAutoRefreshEnabled(settingStore.settings.autoRefresh),
@@ -86,6 +87,18 @@ watch(() => settingStore.settings.autoRefresh, () => {
 
 function onRefreshSuccess() {
   inboxWs.retryNow()
+}
+
+// 推送深链 /inbox?emailId=123：打开对应邮件详情（宽屏右栏，窄屏跳详情页）
+async function openDeepLink() {
+  const emailId = Number(new URLSearchParams(window.location.search).get('emailId'))
+  if (!emailId) return
+  try {
+    const email = await emailDetail(emailId)
+    if (email) jumpContent(email)
+  } catch (e) {
+    console.error(e)
+  }
 }
 
 function jumpContent(email) {

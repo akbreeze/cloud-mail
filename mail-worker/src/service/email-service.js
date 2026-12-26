@@ -31,6 +31,26 @@ import proxyService from './proxy-service';
 
 const emailService = {
 
+	// 按 emailId 取一封属于当前用户的邮件（推送深链 /inbox?emailId= 用）
+	async detail(c, params, userId) {
+		const emailId = Number(params.emailId) || 0;
+		if (!emailId) return null;
+		const row = await orm(c)
+			.select({ ...emailListColumns, starId: star.starId })
+			.from(email)
+			.leftJoin(star, and(eq(star.emailId, email.emailId), eq(star.userId, userId)))
+			.where(and(
+				eq(email.emailId, emailId),
+				eq(email.userId, userId),
+				eq(email.isDel, isDel.NORMAL)
+			))
+			.get();
+		if (!row) return null;
+		const item = { ...row, isStar: row.starId != null ? 1 : 0 };
+		await this.emailAddAtt(c, [item]);
+		return item;
+	},
+
 	async list(c, params, userId) {
 
 		let {
