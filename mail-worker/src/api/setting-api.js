@@ -1,6 +1,7 @@
 import app from '../hono/hono';
 import result from '../model/result';
 import settingService from '../service/setting-service';
+import barkService from '../service/bark-service';
 import userContext from "../security/user-context";
 
 app.put('/setting/set', async (c) => {
@@ -33,3 +34,8 @@ app.put('/setting/setBlacklist', async (c) => {
 	return c.json(result.ok(setting));
 })
 
+
+app.post('/setting/barkTest', async (c) => {
+	const data = await barkService.sendTest(c, await c.req.json().catch(() => ({})));
+	return c.json(result.ok(data));
+});

@@ -726,6 +726,9 @@ Authorization: &lt;secret&gt;</pre>
           <div class="dialog-footer">
             <el-switch v-model="barkStatus" :active-value="0" :inactive-value="1" :active-text="$t('enable')"
                        :inactive-text="$t('disable')"/>
+            <el-button :loading="barkTestLoading" @click="barkTestSend">
+              {{ $t('barkTest') }}
+            </el-button>
             <el-button :loading="settingLoading" type="primary" @click="barkSave">
               {{ $t('save') }}
             </el-button>
@@ -962,7 +965,7 @@ Authorization: &lt;secret&gt;</pre>
 
 <script setup>
 import {computed, defineOptions, nextTick, reactive, ref} from "vue";
-import {deleteBackground, setBackground, setBlackList, settingQuery, settingSet} from "@/request/setting.js";
+import {barkTest, deleteBackground, setBackground, setBlackList, settingQuery, settingSet} from "@/request/setting.js";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import {useUserStore} from "@/store/user.js";
@@ -1097,6 +1100,7 @@ const webhookSecret = ref('')
 const barkKey = ref('')
 const barkServer = ref('')
 const barkStatus = ref(1)
+const barkTestLoading = ref(false)
 const webhookFormatShow = ref(false)
 const webhookPayloadExample = `{
   "emailId": 1,
@@ -1330,6 +1334,19 @@ function barkSave() {
   }
   if (barkKey.value.trim()) form.barkKey = barkKey.value.trim()
   editSetting(form)
+}
+
+function barkTestSend() {
+  barkTestLoading.value = true
+  barkTest({barkKey: barkKey.value.trim(), barkServer: barkServer.value.trim()}).then(res => {
+    if (res.ok) {
+      ElMessage({message: t('barkTestSuccess'), type: 'success', plain: true})
+    } else {
+      ElMessage({message: `${t('barkTestFail')} (${res.status || '-'}): ${res.message || ''}`, type: 'error', plain: true, duration: 6000})
+    }
+  }).catch(e => {
+    ElMessage({message: `${t('barkTestFail')}: ${e.message || e}`, type: 'error', plain: true, duration: 6000})
+  }).finally(() => barkTestLoading.value = false)
 }
 
 function openEmailPrefix() {

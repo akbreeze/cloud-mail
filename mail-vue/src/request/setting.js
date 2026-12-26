@@ -23,3 +23,6 @@ export function deleteBackground() {
 export function setBlackList(params) {
     return http.put('/setting/setBlacklist', params)
 }
+export function barkTest(params) {
+    return http.post('/setting/barkTest', params)
+}

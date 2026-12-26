@@ -154,6 +154,20 @@ const settingService = {
 		}
 		delete params.barkClear;
 
+		// 保存时归一化：key 误填完整 URL 时提取纯 key，服务器补协议只留 origin
+		if (params.barkKey) {
+			let key = String(params.barkKey).trim();
+			try {
+				if (/^https?:\/\//i.test(key)) key = new URL(key).pathname.split('/').filter(Boolean)[0] || '';
+			} catch {}
+			params.barkKey = key.split(/[/?#\s]/).filter(Boolean)[0] || '';
+		}
+		if (params.barkServer !== undefined) {
+			let server = String(params.barkServer || '').trim();
+			if (server && !/^https?:\/\//i.test(server)) server = `https://${server}`;
+			try { params.barkServer = server ? new URL(server).origin : ''; } catch { params.barkServer = server.replace(/\/+$/, ''); }
+		}
+
 		params.resendTokens = JSON.stringify(resendTokens);
 
 		if (params.autoRefresh !== undefined) {
