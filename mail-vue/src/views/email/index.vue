@@ -10,7 +10,7 @@
                :star-cancel="starCancel"
                :email-read="emailRead"
                :show-unread="true"
-               :highlight-text="emailStore.searchParams.text"
+               :search-params="emailStore.searchParams"
                actionLeft="4px"
                @jump="jumpContent"
                @refresh-success="onRefreshSuccess"
@@ -102,7 +102,7 @@ async function openDeepLink() {
 }
 
 function jumpContent(email) {
-  emailStore.contentData.email = emailStore.toContentEmail(email)
+  emailStore.contentData.email = { ...email }
   emailStore.contentData.delType = 'logic'
   emailStore.contentData.showUnread = true
   emailStore.contentData.showStar = true
@@ -157,8 +157,6 @@ async function pullLatest() {
     }
 
     if (list.length > 0) {
-      emailStore.applyFullList(list)
-
       for (let email of list) {
 
         email.reqAccountId = accountId;
@@ -195,11 +193,11 @@ function cancelStar(email) {
 function getEmailList(emailId, size) {
   const accountId =  accountStore.currentAccountId;
   const allReceive = accountStore.currentAccount.allReceive;
-  return emailStore.fetchList(full =>
-    emailList(accountId, allReceive, emailId, 0, size, 0, full, emailStore.searchParams)
-  ).then(data => {
-    data.latestEmail.reqAccountId = accountId;
-    data.latestEmail.allReceive = allReceive;
+  return emailList({accountId, allReceive, emailId, timeSort: 0, size, type: 0}, emailStore.searchParams).then(data => {
+    if (data.latestEmail) {
+      data.latestEmail.reqAccountId = accountId;
+      data.latestEmail.allReceive = allReceive;
+    }
     return data;
   })
 }

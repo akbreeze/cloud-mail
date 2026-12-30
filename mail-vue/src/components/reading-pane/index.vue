@@ -1,6 +1,7 @@
 <template>
   <div class="reading-pane">
-    <Content v-if="emailId && emailStore.contentData.email?.emailId === emailId" embedded/>
+    <!-- key 按邮件重挂载：官方列表只给邮件头，正文在详情组件内按 id 加载 -->
+    <Content v-if="emailId && emailStore.contentData.email?.emailId === emailId" :key="emailId" embedded/>
     <div v-else class="reading-empty">
       <Icon icon="fluent:mail-48-regular" width="56" height="56"/>
       <div>{{ $t('selectEmailHint') }}</div>
