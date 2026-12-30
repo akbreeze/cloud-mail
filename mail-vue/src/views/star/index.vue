@@ -1,7 +1,7 @@
 <template>
   <div class="three-pane">
   <div class="list-pane">
-  <emailScroll type="star" ref="scroll"
+  <emailScroll :compact="wide" type="star" ref="scroll"
                :search-params="search.searchParams"
                :allow-star="false"
                :cancel-success="cancelStar"

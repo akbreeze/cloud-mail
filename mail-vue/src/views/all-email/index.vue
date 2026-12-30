@@ -1,7 +1,7 @@
 <template>
   <div class="email-list-box three-pane">
     <div class="list-pane">
-    <emailScroll ref="sysEmailScroll"
+    <emailScroll :compact="wide" ref="sysEmailScroll"
                  :get-emailList="getEmailList"
                  :email-delete="allEmailDelete"
                  :star-add="starAdd"

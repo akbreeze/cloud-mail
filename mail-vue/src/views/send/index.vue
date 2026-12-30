@@ -1,7 +1,7 @@
 <template>
   <div class="three-pane">
   <div class="list-pane">
-  <emailScroll ref="sendScroll"
+  <emailScroll :compact="wide" ref="sendScroll"
                :cancel-success="cancelStar"
                :star-success="addStar"
                :getEmailList="getEmailList"

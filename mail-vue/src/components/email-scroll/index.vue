@@ -1,5 +1,5 @@
 <template>
-  <div class="email-container">
+  <div class="email-container" :class="{compact: props.compact}">
     <div class="header-actions">
       <el-checkbox
           v-model="checkAll"
@@ -343,6 +343,12 @@ const props = defineProps({
   searchParams: {
     type: Object,
     default: () => ({})
+  },
+  // 三栏阅读时列表栏只有约 420px，官方宽屏单行排版会把主题/验证码挤出可视区，
+  // compact 时改用窄屏的两行排版（发件人一行、验证码+主题一行）。
+  compact: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -402,7 +408,8 @@ const isMacOS = /Mac/.test(navigator.platform) && navigator.maxTouchPoints <= 1
 let reqLock = false
 const changesDuringQuery = new Map()
 let refreshPending = false
-let isMobile = ref(innerWidth < 1367)
+const viewportWidth = ref(innerWidth)
+let isMobile = computed(() => viewportWidth.value < 1367 || props.compact)
 let skeletonRows = 0
 const timePaddingRight = ref('');
 const keyCount = ref(0);
@@ -469,7 +476,7 @@ onUnmounted(() => {
 getEmailList()
 
 useEventListener(window, 'resize', () => {
-  isMobile.value = innerWidth < 1367
+  viewportWidth.value = innerWidth
 })
 
 function onScroll(e) {
@@ -1459,6 +1466,56 @@ function renderHighlight(value, field) {
 .email-time {
   padding-right: v-bind(timePaddingRight);
 }
+
+// 三栏 compact：与窄屏相同的两行排版，避免主题/验证码被挤出列表栏。
+.email-container.compact {
+  :deep(.email-row) {
+    height: 83px;
+    &.all-email {
+      height: 132px;
+    }
+    .title, .title-column {
+      grid-template-columns: 1fr !important;
+      gap: 4px !important;
+      padding-right: 15px;
+    }
+    .email-text {
+      grid-template-columns: 1fr;
+      .email-subject {
+        padding-left: 0;
+      }
+      .email-content {
+        padding-left: 0;
+        margin-top: 0;
+      }
+    }
+    .email-right, .email-right-skeleton {
+      display: none;
+    }
+    .phone-time {
+      display: block;
+    }
+    .name {
+      grid-template-columns: auto 1fr;
+      > span:last-child {
+        display: flex;
+      }
+    }
+    .user-info {
+      flex-direction: column;
+    }
+    .all-email-checkbox {
+      justify-content: center;
+      height: auto;
+      align-self: center;
+      padding-bottom: 0;
+    }
+  }
+  .pc-star {
+    display: none;
+  }
+}
+
 
 :deep(.el-scrollbar__view) {
   height: 100%;
